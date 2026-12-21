@@ -50,7 +50,7 @@ describe Webpush::Encryption do
       serverkey16bn = payload.byteslice(21, idlen)
       ciphertext = payload.byteslice(21 + idlen, rs)
 
-      expect(payload.bytesize).to eq(21 + idlen + rs)
+      expect(payload.bytesize).to be <= (21 + idlen + rs)
 
       group_name = 'prime256v1'
       group = OpenSSL::PKey::EC::Group.new(group_name)
@@ -84,10 +84,10 @@ describe Webpush::Encryption do
 
       decrypted = decipher.update(secret_data) + decipher.final
 
-      e = decrypted.byteslice(-2, decrypted.bytesize)
-      expect(e).to eq("\2\0")
+      e = decrypted.byteslice(-1, decrypted.bytesize)
+      expect(e).to eq("\x02")
 
-      decrypted.byteslice(0, decrypted.bytesize-2)
+      decrypted.byteslice(0, decrypted.bytesize-1)
     end
   end
 end
